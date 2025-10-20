@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Medical Image Retrieval System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/matching.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+
+        .features {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 2px dashed #667eea;
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #e9ecef;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        select {
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .validation-badge {
+            display: inline-block;
+            margin: 10px 0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .validation-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .validation-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .results-section {
+            margin-top: 40px;
+        }
+
+        .query-image {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .query-image img {
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .query-image h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .query-info {
+            margin-top: 15px;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: #667eea;
+        }
+
+        .result-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .result-info {
+            padding: 20px;
+        }
+
+        .similarity-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .rank-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .modality-tag {
+            background: #e9ecef;
+            padding: 6px 14px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .modality-ct { background: #cfe2ff; color: #084298; }
+        .modality-mri { background: #d1e7dd; color: #0f5132; }
+        .modality-pet { background: #f8d7da; color: #842029; }
+        .modality-xray { background: #fff3cd; color: #664d03; }
+
+        .filename {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 10px;
+            word-break: break-word;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error, .warning {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matching Modal -->
+    <div id="matchingModal" class="matching-modal"></div>
+    <div class="container">
+        <h1>🏥 Advanced Medical Image Retrieval System</h1>
+        <p class="subtitle">Powered by BiomedCLIP & Advanced AI Technology</p>
+        
+        <div class="features">
+            <span class="badge badge-success">✓ Medical Image Validation</span>
+            <span class="badge badge-info">✓ BiomedCLIP Embeddings</span>
+            <span class="badge badge-info">✓ Modality Detection</span>
+            <span class="badge badge-warning">✓ High Accuracy</span>
+        </div>
+
+        {% if stats %}
+        <div class="stats-section">
+            <h3>📊 Database Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.total_images }}</div>
+                    <div class="stat-label">Total Images</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.embedding_dimension }}</div>
+                    <div class="stat-label">Embedding Dimension</div>
+                </div>
+                {% for modality, count in stats.modality_distribution.items() %}
+                <div class="stat-card">
+                    <div class="stat-value">{{ count }}</div>
+                    <div class="stat-label">{{ modality }} Images</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="upload-section">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📤</div>
+                <h3>Click to Upload Medical Image</h3>
+                <p>Supported formats: JPG, PNG, DICOM</p>
+                <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                    ⚠️ Non-medical images will be automatically rejected
+                </p>
+                <p id="fileName" style="margin-top: 15px; color: #667eea; font-weight: bold;"></p>
+            </div>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.dcm" onchange="handleFileSelect(event)">
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="modalityFilter">Filter by Modality:</label>
+                    <select id="modalityFilter">
+                        <option value="All">All Modalities</option>
+                        <option value="CT">CT Scan</option>
+                        <option value="MRI">MRI</option>
+                        <option value="PET">PET Scan</option>
+                        <option value="X-ray">X-ray</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="topK">Results:</label>
+                    <input type="range" id="topK" min="1" max="10" value="5" 
+                           oninput="document.getElementById('topKValue').textContent = this.value">
+                    <span id="topKValue" style="font-weight: bold; color: #667eea;">5</span>
+                </div>
+                
+                <button class="btn" id="searchBtn" onclick="searchSimilar()" disabled>
+                    🔍 Search Similar Images
+                </button>
+            </div>
+        </div>
+
+        <div class="error" id="errorMsg"></div>
+        <div class="warning" id="warningMsg"></div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing image and searching database...</p>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="query-image" id="queryImage"></div>
+            <div class="results-header">
+                <h2>🎯 Similar Medical Images</h2>
+                <p id="resultsCount" style="color: #666; margin-top: 10px;"></p>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                document.getElementById('fileName').textContent = `Selected: ${selectedFile.name}`;
+                document.getElementById('searchBtn').disabled = false;
+            }
+        }
+
+        async function searchSimilar() {
+            if (!selectedFile) {
+                showError('Please select an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('top_k', document.getElementById('topK').value);
+            formData.append('filter_modality', document.getElementById('modalityFilter').value);
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('warningMsg').style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'An error occurred');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            // Display query image
+            const queryImageDiv = document.getElementById('queryImage');
+            
+            let validationBadge = '';
+            if (data.validation) {
+                const badgeClass = data.validation.is_medical ? 'validation-success' : 'validation-warning';
+                validationBadge = `
+                    <div class="validation-badge ${badgeClass}">
+                        ${data.validation.is_medical ? '✓' : '⚠️'} 
+                        ${data.validation.message}
+                        (Confidence: ${(data.validation.confidence * 100).toFixed(0)}%)
+                    </div>
+                `;
+            }
+            
+            let modalityInfo = '';
+            if (data.query_modality) {
+                modalityInfo = `
+                    <div class="query-info">
+                        <span class="modality-tag modality-${data.query_modality.toLowerCase()}">
+                            Detected Modality: ${data.query_modality}
+                            (${(data.query_modality_confidence * 100).toFixed(0)}% confidence)
+                        </span>
+                    </div>
+                `;
+            }
+            
+            queryImageDiv.innerHTML = `
+                <h3>Query Image</h3>
+                <img src="${data.query_image}" alt="Query Image">
+                ${validationBadge}
+                ${modalityInfo}
+            `;
+
+            // Display results count
+            const resultsCount = data.results.length;
+            const filter = document.getElementById('modalityFilter').value;
+            let countText = `Found ${resultsCount} similar image${resultsCount !== 1 ? 's' : ''}`;
+            if (filter !== 'All') {
+                countText += ` (filtered by ${filter})`;
+            }
+            document.getElementById('resultsCount').textContent = countText;
+
+            // Display warning if no results
+            if (data.warning) {
+                showWarning(data.warning);
+            }
+
+            // Display results
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = '';
+
+            data.results.forEach((result, index) => {
+                const modalityClass = `modality-${result.modality.toLowerCase()}`;
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <img src="${result.image}" alt="Similar Image ${index + 1}">
+                    <div class="result-info">
+                        <span class="similarity-score">
+                            ${result.similarity_percentage}% Match
+                        </span>
+                        <span class="rank-badge">#${index + 1}</span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${result.similarity_percentage}%"></div>
+                        </div>
+                        <p class="filename">${result.filename}</p>
+                        <span class="modality-tag ${modalityClass}">
+                            ${result.modality}
+                            ${result.modality_confidence ? `(${(parseFloat(result.modality_confidence) * 100).toFixed(0)}%)` : ''}
+                        </span>
+                        <button class="match-btn" onclick="showMatching('${result.filename}', '${result.modality}')">
+                            🔍 Point-to-Point Matching
+                        </button>
+                    </div>
+                `;
+                resultsGrid.appendChild(card);
+            });
+
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.innerHTML = `<strong>Error:</strong> ${message}`;
+            errorDiv.style.display = 'block';
+            
+            // Auto-hide after 10 seconds
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 10000);
+        }
+
+        function showWarning(message) {
+            const warningDiv = document.getElementById('warningMsg');
+            warningDiv.innerHTML = `<strong>Warning:</strong> ${message}`;
+            warningDiv.style.display = 'block';
+        }
+
+        // Store paths for matching
+        let queryImagePath = '';
+        let currentResults = [];
+
+        function displayResults(data) {
+            // Store query path and results
+            queryImagePath = selectedFile.name;
+            currentResults = data.results;
+
+            // Display query image
+            const queryImageDiv = document.getElementById('queryImage');
+            
+            let validationBadge = '';
+            if (data.validation) {
+                const badgeClass = data.validation.is_medical ? 'validation-success' : 'validation-warning';
+                validationBadge = `
+                    <div class="validation-badge ${badgeClass}">
+                        ${data.validation.is_medical ? '✓' : '⚠️'} 
+                        ${data.validation.message}
+                        (Confidence: ${(data.validation.confidence * 100).toFixed(0)}%)
+                    </div>
+                `;
+            }
+            
+            let modalityInfo = '';
+            if (data.query_modality) {
+                modalityInfo = `
+                    <div class="query-info">
+                        <span class="modality-tag modality-${data.query_modality.toLowerCase()}">
+                            Detected Modality: ${data.query_modality}
+                            (${(data.query_modality_confidence * 100).toFixed(0)}% confidence)
+                        </span>
+                    </div>
+                `;
+            }
+            
+            queryImageDiv.innerHTML = `
+                <h3>Query Image</h3>
+                <img src="${data.query_image}" alt="Query Image">
+                ${validationBadge}
+                ${modalityInfo}
+            `;
+
+            // Display results count
+            const resultsCount = data.results.length;
+            const filter = document.getElementById('modalityFilter').value;
+            let countText = `Found ${resultsCount} similar image${resultsCount !== 1 ? 's' : ''}`;
+            if (filter !== 'All') {
+                countText += ` (filtered by ${filter})`;
+            }
+            document.getElementById('resultsCount').textContent = countText;
+
+            // Display warning if no results
+            if (data.warning) {
+                showWarning(data.warning);
+            }
+
+            // Display results
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = '';
+
+            data.results.forEach((result, index) => {
+                const modalityClass = `modality-${result.modality.toLowerCase()}`;
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <img src="${result.image}" alt="Similar Image ${index + 1}">
+                    <div class="result-info">
+                        <span class="similarity-score">
+                            ${result.similarity_percentage}% Match
+                        </span>
+                        <span class="rank-badge">#${index + 1}</span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${result.similarity_percentage}%"></div>
+                        </div>
+                        <p class="filename">${result.filename}</p>
+                        <span class="modality-tag ${modalityClass}">
+                            ${result.modality}
+                            ${result.modality_confidence ? `(${(parseFloat(result.modality_confidence) * 100).toFixed(0)}%)` : ''}
+                        </span>
+                        <button class="match-btn" onclick="showMatching('${result.filename}', '${result.modality}')">
+                            🔍 Point-to-Point Matching
+                        </button>
+                    </div>
+                `;
+                resultsGrid.appendChild(card);
+            });
+
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+
+        function showMatching(resultFilename, resultModality) {
+            // Get full paths - adjust based on your dataset structure
+            const queryPath = `uploads/${queryImagePath}`;
+            
+            // Try to find the result in various modality directories
+            let resultPath = '';
+            if (resultModality === 'CT') {
+                resultPath = `dataset/CT/${resultFilename}`;
+            } else if (resultModality === 'MRI') {
+                resultPath = `dataset/MRI/${resultFilename}`;
+            } else if (resultModality === 'PET') {
+                resultPath = `dataset/PET/${resultFilename}`;
+            } else if (resultModality === 'X-ray' || resultModality === 'XRAY') {
+                resultPath = `dataset/XRAY/${resultFilename}`;
+            } else {
+                // Default: search in CT folder
+                resultPath = `dataset/CT/${resultFilename}`;
+            }
+            
+            // Call matching visualizer
+            matchingViz.showMatching(queryPath, resultPath);
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/matching.js') }}"></script>
+</body>
+</html>
